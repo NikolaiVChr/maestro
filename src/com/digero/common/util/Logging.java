@@ -4,6 +4,8 @@ import java.io.File;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.FileHandler;
 import java.util.logging.Level;
@@ -54,7 +56,7 @@ public class Logging {
 		if (home != null) {
 			File logDir = new File(home, logDirName);
 			logDir.mkdirs();
-			if (logDir.isDirectory()) {
+			if (logDir.isDirectory() && Files.isWritable(logDir.toPath())) {
 				/*
 				 * When it starts, old files (where app is no longer running), will have the
 				 * last number incremented,
@@ -70,30 +72,38 @@ public class Logging {
 				 * etc etc.
 				 */
 				String pattern = new File(logDir, app + "-%u-%g.log").toString();
-				// rotate at 1 MB, keep 5 files
-				FileHandler fileHandler = new FileHandler(pattern, 1024 * 1024, 5, false);
 				try {
-					// default encoding to console, UTF-8 to files
-					fileHandler.setEncoding(StandardCharsets.UTF_8.name());
-				} catch (UnsupportedEncodingException ignored) {
-					System.out.println("Encoding UTF-8 not supported for writing file logs");
-				}
-				fileHandler.setLevel(Level.CONFIG);
-				fileHandler.setFormatter(new SanitizingFormatter());// XMLFormatter
+					// rotate at 1 MB, keep 5 files
+					FileHandler fileHandler = new FileHandler(pattern, 1024 * 1024, 5, false);
+					try {
+						// default encoding to console, UTF-8 to files
+						fileHandler.setEncoding(StandardCharsets.UTF_8.name());
+					} catch (UnsupportedEncodingException ignored) {
+						System.out.println("Encoding UTF-8 not supported for writing file logs");
+					}
+					fileHandler.setLevel(Level.CONFIG);
+					fileHandler.setFormatter(new SanitizingFormatter());// XMLFormatter
 
-				root.addHandler(fileHandler);
-				// important that we dont write windows username to log in case user is asked to
-				// send to us:
-				String safePath = logDir.getAbsolutePath().replace(System.getProperty("user.name"), "[user]");
-				root.config("Logging to folder: " + safePath);
+					root.addHandler(fileHandler);
+					// important that we dont write windows username to log in case user is asked to
+					// send to us:
+					root.config(sanitize("Logging to folder: " + logDir.getAbsolutePath()));
+				} catch (IOException e) {
+					// Typically AccessDeniedException: logs folder or its files owned by another
+					// account (e.g. created by an earlier root run). Continue with console only.
+					root.warning(sanitize("Logging to file disabled, cannot write in "
+							+ logDir.getAbsolutePath() + describeOwner(logDir.toPath()) + ": " + e));
+				}
 			} else {
-				root.warning(
-						"Logging to file disabled as folder don't exist: " + (new File(home, logDirName).toString()));
+				// If logs/ could not be created, the parent's owner is the useful information.
+				File inspect = logDir.exists() ? logDir : home;
+				root.warning(sanitize("Logging to file disabled, folder missing or not writable: "
+						+ inspect.getAbsolutePath() + describeOwner(inspect.toPath())));
 			}
 		} else {
 			root.warning("Logging to file disabled as common Maestro folder don't exist.");
 		}
-
+		
 		/*
 		 * // Since root is CONFIG, these will inherit CONFIG unless set.
 		 * // Since FileHandler is also CONFIG, can now not go lower than CONFIG unless
@@ -123,6 +133,22 @@ public class Logging {
 
 		root.config(app + " logging initialized");
 	}
+
+	/** Hide the OS account name so users can send us their log without leaking it. */
+	private static String sanitize(String text) {
+		String user = System.getProperty("user.name");
+		return (user == null || user.isEmpty()) ? text : text.replace(user, "[user]");
+	}
+
+	/** Shows e.g. " (owner: root)" so a foreign-owned folder is obvious from the warning. */
+	private static String describeOwner(Path path) {
+		try {
+			return " (owner: " + Files.getOwner(path).getName() + ")";
+		} catch (IOException | UnsupportedOperationException | SecurityException e) {
+			return "";
+		}
+	}
+	
 	/*
 	 * OFF
 	 * SEVERE
