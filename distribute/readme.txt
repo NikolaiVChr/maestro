@@ -29,7 +29,7 @@ Starting from command prompt
 ============================
 - Install java jdk 21 or 25.0.1
 - Then use command-line prompt from the install folder:
-java --patch-module java.desktop=java.midi.patch.jar --enable-native-access=ALL-UNNAMED --add-exports=java.desktop/com.sun.media.sound=ALL-UNNAMED -jar app/Maestro.jar
+java --patch-module java.desktop=app/java.midi.patch.jar --enable-native-access=ALL-UNNAMED --add-exports=java.desktop/com.sun.media.sound=ALL-UNNAMED -jar app/Maestro.jar
 
 
 
