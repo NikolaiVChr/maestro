@@ -413,7 +413,18 @@ public class ArrangementView extends JPanel implements ICompileConstants, TableL
             }
         };
 
-        controlPanelScrollPane = new PatchedJScrollPane(controlPanel, VERTICAL_SCROLLBAR_NEVER, HORIZONTAL_SCROLLBAR_NEVER);
+        controlPanelScrollPane = new PatchedJScrollPane(controlPanel, VERTICAL_SCROLLBAR_NEVER, HORIZONTAL_SCROLLBAR_NEVER) {
+            @Override
+            protected JViewport createViewport() {
+                return new JViewport() {
+                    // backing store copyArea coords drifts at fractional os ui scales, so repaint track headers fully on scroll (never blit)
+                    @Override
+                    protected boolean computeBlit(int dx, int dy, Point blitFrom, Point blitTo, Dimension blitSize, Rectangle blitPaint) {
+                        return false;
+                    }
+                };
+            }
+        };
         controlPanelScrollPane.setBorder(BorderFactory.createEmptyBorder());
 
         // Link control scroll bar model to note graph scroll bar
