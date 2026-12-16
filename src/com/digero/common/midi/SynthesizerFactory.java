@@ -292,7 +292,7 @@ public class SynthesizerFactory {
 
 		soundFontFile = new File(folder, "LotroInstruments.sf2");
 
-		return soundFontFile != null && soundFontFile.exists();
+		return soundFontFile.exists();
 	}
 
 	public static void setSoundbank(File sf2) {
