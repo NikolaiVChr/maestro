@@ -90,21 +90,58 @@ public abstract class NoteGraph extends JPanel implements Listener<SequencerEven
 
 	private JPanel indicatorLine;
 
+	/**
+	 * Constructs a NoteGraph with the specified sequencer, track info, and rendered note range.
+	 * 
+	 * @param sequencer The sequencer wrapper to use.
+	 * @param trackInfo The track info for this note graph.
+	 * @param minRenderedNoteId The minimum note ID to render.
+	 * @param maxRenderedNoteId The maximum note ID to render.
+	 */
 	public NoteGraph(SequencerWrapper sequencer, TrackInfo trackInfo, int minRenderedNoteId, int maxRenderedNoteId) {
 		this(sequencer, trackInfo, minRenderedNoteId, maxRenderedNoteId, 2, 2);
 	}
 
+	/**
+	 * Constructs a NoteGraph with the specified sequencer, track info, rendered note range, and note dimensions.
+	 * 
+	 * @param sequencer The sequencer wrapper to use.
+	 * @param trackInfo The track info for this note graph.
+	 * @param minRenderedNoteId The minimum note ID to render.
+	 * @param maxRenderedNoteId The maximum note ID to render.
+	 * @param noteWidthPx The width of each note in pixels.
+	 * @param noteHeightPx The height of each note in pixels.
+	 */
 	public NoteGraph(SequencerWrapper sequencer, TrackInfo trackInfo, int minRenderedNoteId, int maxRenderedNoteId,
 			double noteWidthPx, double noteHeightPx) {
 		this(sequencer, (trackInfo == null) ? null : trackInfo.getSequenceInfo(), trackInfo, minRenderedNoteId,
-				maxRenderedNoteId, 2, 2);
+				maxRenderedNoteId, noteWidthPx, noteHeightPx);
 	}
 
+	/**
+	 * Constructs a NoteGraph with the specified sequencer, sequence info, and rendered note range.
+	 * 
+	 * @param sequencer The sequencer wrapper to use.
+	 * @param sequenceInfo The sequence info for this note graph.
+	 * @param minRenderedNoteId The minimum note ID to render.
+	 * @param maxRenderedNoteId The maximum note ID to render.
+	 */
 	public NoteGraph(SequencerWrapper sequencer, SequenceInfo sequenceInfo, int minRenderedNoteId,
 			int maxRenderedNoteId) {
 		this(sequencer, sequenceInfo, null, minRenderedNoteId, maxRenderedNoteId, 2, 2);
 	}
 
+	/**
+	 * Constructs a NoteGraph with the specified sequencer, sequence info, track info, rendered note range, and note dimensions.
+	 * 
+	 * @param sequencer The sequencer wrapper to use.
+	 * @param sequenceInfo The sequence info for this note graph.
+	 * @param trackInfo The track info for this note graph.
+	 * @param minRenderedNoteId The minimum note ID to render.
+	 * @param maxRenderedNoteId The maximum note ID to render.
+	 * @param noteWidthPx The width of each note in pixels.
+	 * @param noteHeightPx The height of each note in pixels.
+	 */
 	protected NoteGraph(SequencerWrapper sequencer, SequenceInfo sequenceInfo, TrackInfo trackInfo, int minRenderedNoteId,
 			int maxRenderedNoteId, double noteWidthPx, double noteHeightPx) {
 		super((LayoutManager) null);
