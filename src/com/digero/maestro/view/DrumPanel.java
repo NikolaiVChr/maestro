@@ -511,7 +511,7 @@ public class DrumPanel extends JPanel implements ArrangementViewItem, IDiscardab
 		private boolean showingAbcNotesOn = true;
 
 		public DrumNoteGraph(SequencerWrapper sequencer, TrackInfo trackInfo) {
-			super(sequencer, trackInfo, -1, 1, 2, 5);
+			super(sequencer, trackInfo, -1, 1, 2, 2);
 		}
 		
 		@Override
