@@ -728,20 +728,21 @@ public class PlaylistSetExportWizard extends JDialog {
 			
 			try {
 				Path zipPath = Files.createFile(zipFile.toPath());
-				try(ZipOutputStream zs = new ZipOutputStream(Files.newOutputStream(zipPath))) {
-					Path copyPath = copyToFolder.getParentFile().toPath();
-					Files.walk(copyPath)
-						.filter(path -> !Files.isDirectory(path))
-						.forEach(path -> {
-							ZipEntry zi = new ZipEntry(copyPath.relativize(path).toString());
-							try {
-								zs.putNextEntry(zi);
-								Files.copy(path, zs);
-								zs.closeEntry();
-							} catch (IOException e) {
-								error = UIText.get("abcplayer.failed.to.zip.the.set");
-							}
-						});
+				Path copyPath = copyToFolder.getParentFile().toPath();
+
+				try (ZipOutputStream zs = new ZipOutputStream(Files.newOutputStream(zipPath));
+						var paths = Files.walk(copyPath)) {
+					paths.filter(path -> !Files.isDirectory(path))
+							.forEach(path -> {
+								ZipEntry zi = new ZipEntry(copyPath.relativize(path).toString());
+								try {
+									zs.putNextEntry(zi);
+									Files.copy(path, zs);
+									zs.closeEntry();
+								} catch (IOException e) {
+									error = UIText.get("abcplayer.failed.to.zip.the.set");
+								}
+							});
 				}
 			} catch (Exception e) {
 				error = UIText.get("abcplayer.failed.to.zip.the.set");
