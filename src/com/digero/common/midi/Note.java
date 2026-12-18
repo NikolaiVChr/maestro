@@ -126,8 +126,7 @@ public enum Note {
 	}
 
 	/**
-	 * Returns the Note corresponding to the given enum name, or null if it doesn't
-	 * exist.
+	 * Returns the Note corresponding to the given enum name or throws an exception if it doesn't exist.
 	 * 
 	 * @param name The name of the note.
 	 * @return The corresponding Note
