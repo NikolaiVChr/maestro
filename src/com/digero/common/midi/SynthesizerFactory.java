@@ -269,25 +269,31 @@ public class SynthesizerFactory {
 		return null;
 	}
 
+	/**
+	 * Check if the user has their own soundfont file.
+	 * @return true if the soundfont file exists, false otherwise.
+	 */
 	public static boolean userOwnSoundFontExist() {
-		// this is for lotro soundfont
-        if (soundFontFile != null && soundFontFile.exists()) return true;
-		if (!soundFontFile.exists()) {
-			log.log(Level.INFO, "Soundfont file not found, trying jar location.");
-			String folder = ".";
-			try {
-				// Find the path to the jar file we are executing in
-				folder = new File(
-						SynthesizerFactory.class.getProtectionDomain().getCodeSource().getLocation().toURI())
-						.getParent();
-			} catch (URISyntaxException e) {
-				log.log(java.util.logging.Level.SEVERE, "Failed to find soundfont", e);
-			}
-			soundFontFile = new File(folder, "LotroInstruments.sf2");
+		if (soundFontFile != null && soundFontFile.exists()) {
+			return true;
 		}
-		if (soundFontFile != null && soundFontFile.exists()) return true;
-		return false;
-    }
+
+		log.log(Level.INFO, "Soundfont file not found, trying jar location.");
+
+		String folder = ".";
+		try {
+			folder = new File(
+					SynthesizerFactory.class.getProtectionDomain()
+							.getCodeSource().getLocation().toURI())
+					.getParent();
+		} catch (URISyntaxException e) {
+			log.log(Level.SEVERE, "Failed to find soundfont", e);
+		}
+
+		soundFontFile = new File(folder, "LotroInstruments.sf2");
+
+		return soundFontFile.exists();
+	}
 
 	public static void setSoundbank(File sf2) {
 		soundFontFile = sf2;
