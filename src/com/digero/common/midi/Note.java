@@ -37,8 +37,8 @@ import java.util.Map;
  * account for this.
  */
 public enum Note {
-	REST(-1),
 	/** Represents a rest note with no pitch. */
+	REST(-1), //
 	CX, CsX, DbX(CsX), DX, DsX, EbX(DsX), EX, FX, FsX, GbX(FsX), GX, GsX, AbX(GsX), AX, AsX, BbX(AsX), BX, //
 	C0, Cs0, Db0(Cs0), D0, Ds0, Eb0(Ds0), E0, F0, Fs0, Gb0(Fs0), G0, Gs0, Ab0(Gs0), A0, As0, Bb0(As0), B0, //
 	C1, Cs1, Db1(Cs1), D1, Ds1, Eb1(Ds1), E1, F1, Fs1, Gb1(Fs1), G1, Gs1, Ab1(Gs1), A1, As1, Bb1(As1), B1, //
@@ -130,7 +130,9 @@ public enum Note {
 	 * exist.
 	 * 
 	 * @param name The name of the note.
-	 * @return The corresponding Note, or null if it doesn't exist.
+	 * @return The corresponding Note
+	 * @throws IllegalArgumentException if the note with the given name doesn't
+	 *                                  exist.
 	 */
 	public static Note fromName(String name) {
 		return Enum.valueOf(Note.class, name);

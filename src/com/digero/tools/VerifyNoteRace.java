@@ -17,7 +17,7 @@ import java.util.concurrent.Executors;
  * Checks whether concurrent lookups of G9 can observe incomplete Note tables.
  * Run from the repository root with JDK 21 or later after compiling Maestro.
  *
- * java tools/VerifyNoteRace.java target/classes [rounds]
+ * java src/com/digero/tools/VerifyNoteRace.java target/classes [rounds]
  */
 public class VerifyNoteRace {
     private static final int THREADS = 8;
