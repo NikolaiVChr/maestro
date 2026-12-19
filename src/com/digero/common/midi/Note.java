@@ -28,12 +28,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Very important: The abc of these notes are transposed 1 octave from standard abc.
- * So when Lute of Ages say it have zero octaveDelta, in reality the lotro one has 1. C3 to C6.
+ * Very important: The abc of these notes are transposed 1 octave from standard
+ * abc.
+ * So when Lute of Ages say it have zero octaveDelta, in reality the lotro one
+ * has 1. C3 to C6.
  *
- * The abcToMidi class transposes abc 1 octave when converting to midi, to account for this.
+ * The abcToMidi class transposes abc 1 octave when converting to midi, to
+ * account for this.
  */
 public enum Note {
+	/** Represents a rest note with no pitch. */
 	REST(-1), //
 	CX, CsX, DbX(CsX), DX, DsX, EbX(DsX), EX, FX, FsX, GbX(FsX), GX, GsX, AbX(GsX), AX, AsX, BbX(AsX), BX, //
 	C0, Cs0, Db0(Cs0), D0, Ds0, Eb0(Ds0), E0, F0, Fs0, Gb0(Fs0), G0, Gs0, Ab0(Gs0), A0, As0, Bb0(As0), B0, //
@@ -92,42 +96,71 @@ public enum Note {
 		return id >= MIN_PLAYABLE.id && id <= MAX_PLAYABLE.id;
 	}
 
+	/**
+	 * Returns the Note corresponding to the given MIDI ID, or null if it doesn't
+	 * exist.
+	 * 
+	 * @param id The MIDI ID of the note.
+	 * @return The corresponding Note, or null if it doesn't exist.
+	 */
 	@Nullable
 	public static Note fromId(int id) {
 		if (id == REST.id)
 			return REST;
 
-		if (lookupId == null) {
-			lookupId = new Note[MAX.id + 1];
-			for (Note n : values()) {
-				if (n != REST && lookupId[n.id] == null)
-					lookupId[n.id] = n;
-			}
-		}
-
-		if (id < 0 || id >= lookupId.length) {
+		if (id < 0 || id >= lookupId.length)
 			return null;
-		}
+
 		return lookupId[id];
 	}
 
+	/**
+	 * Returns the Note corresponding to the given ABC notation, or null if it
+	 * doesn't exist.
+	 * 
+	 * @param abc The ABC notation of the note.
+	 * @return The corresponding Note, or null if it doesn't exist.
+	 */
 	public static Note fromAbc(String abc) {
-		if (lookupAbc == null) {
-			lookupAbc = new HashMap<>(values().length * 4 / 3 + 1);
-			for (Note n : values()) {
-				lookupAbc.put(n.abc, n);
-			}
-		}
-
 		return lookupAbc.get(abc);
 	}
 
+	/**
+	 * Returns the Note corresponding to the given enum name or throws an exception if it doesn't exist.
+	 * 
+	 * @param name The name of the note.
+	 * @return The corresponding Note
+	 * @throws IllegalArgumentException if the note with the given name doesn't
+	 *                                  exist.
+	 */
 	public static Note fromName(String name) {
 		return Enum.valueOf(Note.class, name);
 	}
 
-	private static Note[] lookupId = null;
-	private static Map<String, Note> lookupAbc = null;
+	private static final Note[] lookupId = new Note[MAX.id + 1];
+	private static final Map<String, Note> lookupAbc = new HashMap<>(values().length * 4 / 3 + 1);
+
+	/**
+	 * Initializes the lookup tables for notes by ID and ABC notation.
+	 * 
+	 * Java guarantees thread-safe class initialization. Other threads attempting to
+	 * use the class must wait until initialization completes.
+	 * 
+	 * Since Note is an enum, all its constants are already constructed when the
+	 * static initializer executes.
+	 * 
+	 * The additional initialization cost is negligible, and we preserve the
+	 * existing lookup semantics.
+	 */
+	static {
+		for (Note n : values()) {
+			// Prefer sharps over flats for enharmonic notes.
+			if (n != REST && lookupId[n.id] == null)
+				lookupId[n.id] = n;
+
+			lookupAbc.put(n.abc, n);
+		}
+	}
 
 	private static class IdGenerator {
 		private static int next = 0;
@@ -182,10 +215,10 @@ public enum Note {
 				abc.append(Character.toLowerCase(s.charAt(0)));
 
 			// Add commas for octaves below 3
-            abc.append(",".repeat(Math.max(0, 3 - octave)));
+			abc.append(",".repeat(Math.max(0, 3 - octave)));
 
 			// Add apostrophes for octaves above 4
-            abc.append("'".repeat(Math.max(0, octave - 4)));
+			abc.append("'".repeat(Math.max(0, octave - 4)));
 
 			this.abc = abc.toString();
 		}
