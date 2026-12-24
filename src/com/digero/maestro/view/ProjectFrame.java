@@ -1392,6 +1392,7 @@ public class ProjectFrame extends JFrame implements TableLayoutConstants, ICompi
             if (abcSong.isSkipSilenceAtStart() != saveSettings.skipSilenceAtStart
                     || abcSong.isDeleteMinimalNotes() != saveSettings.deleteMinimalNotes
                     || abcSong.isUseRestsInChords() != saveSettings.useRestsInChords
+                    || abcSong.isAttackCompensation() != saveSettings.attackCompensation
             || miscSettings.dissModified) {
                 // we do it here instead of in the song listener,
                 // so we don't get nested calls to refresh.
@@ -1402,6 +1403,7 @@ public class ProjectFrame extends JFrame implements TableLayoutConstants, ICompi
 			abcSong.setDeleteMinimalNotes(saveSettings.deleteMinimalNotes);
             abcSong.setReducedFilesize(saveSettings.reducedFilesize);
             abcSong.setUseRestsInChords(saveSettings.useRestsInChords);
+            abcSong.setAttackCompensation(saveSettings.attackCompensation);
 		}
 
 		// if (abcSong != null)
@@ -2482,6 +2484,7 @@ public class ProjectFrame extends JFrame implements TableLayoutConstants, ICompi
 			abcSong.setDeleteMinimalNotes(saveSettings.deleteMinimalNotes);
             abcSong.setReducedFilesize(saveSettings.reducedFilesize);
             abcSong.setUseRestsInChords(saveSettings.useRestsInChords);
+            abcSong.setAttackCompensation(saveSettings.attackCompensation);
 
 			
 			// abcSong.setShowPruned(saveSettings.showPruned);
@@ -3102,6 +3105,7 @@ public class ProjectFrame extends JFrame implements TableLayoutConstants, ICompi
                 abcSong.setDeleteMinimalNotes(saveSettings.deleteMinimalNotes);
                 abcSong.setReducedFilesize(saveSettings.reducedFilesize);
                 abcSong.setUseRestsInChords(saveSettings.useRestsInChords);
+                abcSong.setAttackCompensation(saveSettings.attackCompensation);
                 // abcSong.setShowPruned(saveSettings.showPruned);
                 previewWorker = new PreviewExportWorker(abcSong, !failedToLoadLotroInstruments, false, prefs.getInt("stereoPan", defaultStereo), requestSeq);
                 setSourceChangeEnabled(false);
@@ -3144,6 +3148,7 @@ public class ProjectFrame extends JFrame implements TableLayoutConstants, ICompi
             abcSong.setDeleteMinimalNotes(saveSettings.deleteMinimalNotes);
             abcSong.setReducedFilesize(saveSettings.reducedFilesize);
             abcSong.setUseRestsInChords(saveSettings.useRestsInChords);
+            abcSong.setAttackCompensation(saveSettings.attackCompensation);
             // abcSong.setShowPruned(saveSettings.showPruned);
             AbcExporter exporter = abcSong.getAbcExporter();
             exporter.stereoPan = prefs.getInt("stereoPan", defaultStereo);
