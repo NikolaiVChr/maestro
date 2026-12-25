@@ -4624,7 +4624,7 @@ public class AbcExporter {
     }
 
     /**
-     * Part of organic multi-stage 2 path.
+     * Part of organic paths.
      *
      * The one place ticks become micros. Everything after this - the thinning pre-pass,
      * createGridV2, snapNotesToGrid3 - reads and writes the micros fields only. Ticks are a
