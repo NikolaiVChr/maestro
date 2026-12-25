@@ -102,6 +102,7 @@ public class AbcSong implements IDiscardable, AbcMetadataSource {
 	private boolean skipSilenceAtStart = true;
 	private boolean deleteMinimalNotes = false;
     private boolean useRestsInChords = false;
+    private boolean attackCompensation = true;
     private boolean reducedFilesize = true;
 	// private boolean showPruned = false;
 	public NavigableMap<Float, TuneLine> tuneBars = null;
@@ -1575,6 +1576,14 @@ public class AbcSong implements IDiscardable, AbcMetadataSource {
         this.useRestsInChords = use;
     }
 
+    public boolean isAttackCompensation() {
+        return attackCompensation;
+    }
+
+    public void setAttackCompensation(boolean compensate) {
+        this.attackCompensation = compensate;
+    }
+
     public boolean isReducedFilesize() {
         return reducedFilesize;
     }
@@ -1810,6 +1819,9 @@ public class AbcSong implements IDiscardable, AbcMetadataSource {
 
 		if (abcExporter.isUseRestsInChords() != useRestsInChords)
 			abcExporter.setUseRestsInChords(useRestsInChords);
+
+		if (abcExporter.isAttackCompensation() != attackCompensation)
+			abcExporter.setAttackCompensation(attackCompensation);
 
         abcExporter.dissonancePrefs = miscSettings;
         abcExporter.reducedFilesize = reducedFilesize;
@@ -2219,6 +2231,7 @@ public class AbcSong implements IDiscardable, AbcMetadataSource {
         this.skipSilenceAtStart = other.skipSilenceAtStart;
         this.deleteMinimalNotes = other.deleteMinimalNotes;
         this.useRestsInChords = other.useRestsInChords;
+        this.attackCompensation = other.attackCompensation;
         this.reducedFilesize = other.reducedFilesize;
         this.firstBar = other.firstBar;
         this.lastBar = other.lastBar;

@@ -251,6 +251,7 @@ public class AutoExporter implements WarningHandler {
         appendToField(UIText.get("abctools.p.reduced.file.size.0.p", Boolean.toString(saveSettings.reducedFilesize)));
         if (!frame.getForceLegacyTimingSelected() && !frame.getForceMixTimingSelected()) {
             appendToField(UIText.get("abctools.p.organic.allowed.part.polyphony.above.6.0.p", Boolean.toString(saveSettings.useRestsInChords)));
+            appendToField(UIText.get("abctools.p.organic.compensates.slow.sample.attacks.0.p", Boolean.toString(saveSettings.attackCompensation)));
         }
         if (!frame.getForceLegacyTimingSelected() && !frame.getForceOrganicSelected() && !frame.getForceOrganic2Selected()) {
             appendToField(UIText.get("abctools.p.mix.timings.allowed.to.delete.minimal.notes.0.p", Boolean.toString(saveSettings.deleteMinimalNotes)));
@@ -534,6 +535,7 @@ public class AutoExporter implements WarningHandler {
         abcSong.setReducedFilesize(saveSettings.reducedFilesize);
 		abcSong.setDeleteMinimalNotes(saveSettings.deleteMinimalNotes);
         abcSong.setUseRestsInChords(saveSettings.useRestsInChords);
+        abcSong.setAttackCompensation(saveSettings.attackCompensation);
 		abcSong.setBadger(miscSettings.showBadger);
 
 		File exportFile = abcSong.getExportFile();

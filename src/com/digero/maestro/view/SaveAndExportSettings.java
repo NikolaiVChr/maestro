@@ -10,6 +10,7 @@ public class SaveAndExportSettings {
 	public boolean skipSilenceAtStart = true;
 	public boolean deleteMinimalNotes = false;
 	public boolean useRestsInChords = false;
+	public boolean attackCompensation = true;
     public boolean warnOnExportOfSamePartNames = true;
     public boolean reducedFilesize = false;
 	public String defaultTiming = TimingMode.ORGANIC_SINGLESTAGE.settingsString;
@@ -31,6 +32,7 @@ public class SaveAndExportSettings {
 		defaultTiming = prefs.get("defaultTiming", defaultTiming);
         warnOnExportOfSamePartNames = prefs.getBoolean("warnOnExportOfSamePartNames", warnOnExportOfSamePartNames);
 		useRestsInChords = prefs.getBoolean("useRestsInChords", useRestsInChords);
+		attackCompensation = prefs.getBoolean("attackCompensation", attackCompensation);
 		// showPruned = prefs.getBoolean("showPruned", showPruned);
 		convertABCStringsToBasicAscii = prefs.getBoolean("convertABCStringsToBasicAscii",
 				convertABCStringsToBasicAscii);
@@ -51,6 +53,7 @@ public class SaveAndExportSettings {
 		deleteMinimalNotes = that.deleteMinimalNotes;
 		defaultTiming = that.defaultTiming;
 		useRestsInChords = that.useRestsInChords;
+		attackCompensation = that.attackCompensation;
         warnOnExportOfSamePartNames = that.warnOnExportOfSamePartNames;
 		// showPruned = that.showPruned;
 		convertABCStringsToBasicAscii = that.convertABCStringsToBasicAscii;
@@ -67,6 +70,7 @@ public class SaveAndExportSettings {
 		prefs.put("defaultTiming", defaultTiming);
         prefs.putBoolean("warnOnExportOfSamePartNames", warnOnExportOfSamePartNames);
 		prefs.putBoolean("useRestsInChords", useRestsInChords);
+		prefs.putBoolean("attackCompensation", attackCompensation);
 		// prefs.putBoolean("showPruned", showPruned);
 		prefs.putBoolean("convertABCStringsToBasicAscii", convertABCStringsToBasicAscii);
         prefs.putBoolean("reducedFilesize", reducedFilesize);

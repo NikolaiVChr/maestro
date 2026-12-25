@@ -866,6 +866,13 @@ public class SettingsDialog extends JDialog implements TableLayoutConstants {
 		exceed6CheckBox.addActionListener(
 				e -> saveSettings.useRestsInChords = exceed6CheckBox.isSelected());
 
+		final JCheckBox attackCompensationCheckBox = new JCheckBox(
+				UIText.get("maestro.options.compensate.slow.sample.attacks.organic.only"));
+		attackCompensationCheckBox.setToolTipText(UIText.get("maestro.options.tip.compensate.slow.sample.attacks"));
+		attackCompensationCheckBox.setSelected(saveSettings.attackCompensation);
+		attackCompensationCheckBox.addActionListener(
+				e -> saveSettings.attackCompensation = attackCompensationCheckBox.isSelected());
+
         final JCheckBox warnSamePartsCheckBox = new JCheckBox(
 				UIText.get("maestro.options.warn.if.two.or.more.part.has.same.name"));
         warnSamePartsCheckBox.setToolTipText(UIText.get("maestro.options.same.names.can.make.some.songbooks.get.confused"));
@@ -931,6 +938,9 @@ public class SettingsDialog extends JDialog implements TableLayoutConstants {
 		
 		layout.insertRow(++row, PREFERRED);
 		panel.add(exceed6CheckBox, "0, " + row);
+
+		layout.insertRow(++row, PREFERRED);
+		panel.add(attackCompensationCheckBox, "0, " + row);
 
         layout.insertRow(++row, PREFERRED);
         panel.add(warnSamePartsCheckBox, "0, " + row);

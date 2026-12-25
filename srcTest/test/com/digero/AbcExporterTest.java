@@ -910,4 +910,90 @@ class AbcExporterTest {
         assertSegment(result.get(2), 140, 272, 4);//132
         assertSegment(result.get(3), 272, 1000, 6);
     }
+
+    @Test
+    void testAttackCompensation() throws Exception {
+        Method m = AbcExporter.class.getDeclaredMethod("applyAttackCompensation", AbcPart.class, List.class, long.class);
+        m.setAccessible(true);
+        Field on = AbcExporter.class.getDeclaredField("attackCompensation");
+        on.setAccessible(true);
+        Field start = AbcExporter.class.getDeclaredField("exportStartTick");
+        start.setAccessible(true);
+        start.set(exporter, 0L);
+        part.setInstrument(LotroInstrument.BARDIC_FIDDLE);
+        long lag = com.digero.common.abc.LotroInstrumentSampleAttack.getLagMicros(LotroInstrument.BARDIC_FIDDLE, 58) / 1000L;
+        assertTrue(lag > 30 && lag < 100);
+
+        AbcNoteEvent a = note(58, 1000, 1400);
+        on.set(exporter, false);
+        m.invoke(exporter, part, List.of(a), 60000L);
+        assertEquals(1000L, a.getStartTick());
+
+        on.set(exporter, true);
+        AbcNoteEvent before = note(60, 500, 900);
+        m.invoke(exporter, part, List.of(a, before), 60000L);
+        assertEquals(1000L - lag, a.getStartTick());
+        assertEquals(1400L, a.getEndTick(), "end stays put");
+        assertEquals(500L, before.getStartTick(), "pitch without lag stays put");
+
+        AbcNoteEvent early = note(58, 20, 400);
+        m.invoke(exporter, part, List.of(early), 60000L);
+        assertEquals(20L, early.getStartTick(), "no room after export start");
+
+        AbcNoteEvent lagging = note(58, 1000, 1400);
+        AbcNoteEvent chordNote = note(60, 1000, 1400);
+        m.invoke(exporter, part, List.of(lagging, chordNote), 60000L);
+        assertEquals(1000L, lagging.getStartTick(), "chords are left alone");
+        assertEquals(1000L, chordNote.getStartTick());
+
+        lagging = note(58, 1000, 1400);
+        chordNote = note(60, 1010, 1400);
+        m.invoke(exporter, part, List.of(lagging, chordNote), 60000L);
+        assertEquals(1000L, lagging.getStartTick(), "so are notes the fitting can fuse into a chord");
+        assertEquals(1010L, chordNote.getStartTick());
+
+        AbcNoteEvent run = note(71, 932, 1000);
+        AbcNoteEvent runLag = note(66, 1000, 1068);
+        m.invoke(exporter, part, List.of(run, runLag), 60000L);
+        assertEquals(992L, runLag.getStartTick(), "shift limited to keep minimum after the onset before it");
+        assertEquals(932L, run.getStartTick());
+
+        AbcNoteEvent shortPrev = note(60, 840, 1000);
+        AbcNoteEvent afterShort = note(58, 1000, 1400);
+        m.invoke(exporter, part, List.of(shortPrev, afterShort), 60000L);
+        assertEquals(960L, afterShort.getStartTick(), "takes at most a quarter off the previous note");
+
+        AbcNoteEvent pin = note(60, 780, 800);
+        shortPrev = note(58, 840, 1000);
+        afterShort = note(58, 1000, 1400);
+        m.invoke(exporter, part, List.of(pin, shortPrev, afterShort), 60000L);
+        assertEquals(840L, shortPrev.getStartTick());
+        assertEquals(960L, afterShort.getStartTick());
+        assertEquals(960L, shortPrev.getEndTick());
+
+        AbcNoteEvent grace = note(57, 970, 1200);
+        AbcNoteEvent afterGrace = note(58, 1000, 1400);
+        m.invoke(exporter, part, List.of(grace, afterGrace), 60000L);
+        assertEquals(1000L, afterGrace.getStartTick(), "never passes the note before it");
+
+        AbcNoteEvent prevA = note(58, 500, 1000);
+        AbcNoteEvent prevB = note(58, 500, 1000);
+        AbcNoteEvent nextA = note(58, 1000, 1400);
+        AbcNoteEvent nextB = note(58, 1000, 1400);
+        m.invoke(exporter, part, List.of(nextA, prevA, nextB, prevB), 60000L);
+        assertEquals(1000L - lag, nextA.getStartTick());
+        assertEquals(1000L - lag, nextB.getStartTick(), "doubled notes stay together");
+        assertEquals(1000L - lag, prevA.getEndTick(), "repeated note is cut short, not merged");
+        assertEquals(1000L - lag, prevB.getEndTick());
+
+        AbcNoteEvent dupA = note(58, 500, 1100);
+        AbcNoteEvent dupB = note(58, 1000, 1400);
+        m.invoke(exporter, part, List.of(dupA, dupB), 60000L);
+        assertEquals(1100L, dupA.getEndTick(), "overlap already in the source is left to the merger");
+        assertEquals(1000L - lag, dupB.getStartTick());
+    }
+
+    private static AbcNoteEvent note(int id, long startTick, long endTick) {
+        return new AbcNoteEvent(Note.fromId(id), 64, startTick, endTick, null, null);
+    }
 }

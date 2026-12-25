@@ -41,6 +41,7 @@ public class AbcExporter {
 
     private boolean organic = false;
 	private boolean organic2 = false;
+	private boolean attackCompensation = false;
     private boolean upgraded = false;
     private int singleStageVer = 2;
 
@@ -2158,6 +2159,92 @@ public class AbcExporter {
 		}
 	}
 
+	// starts notes early by how much their sample attack lags the instrument's other samples, if there is room.
+	// chords are left alone
+	private void applyAttackCompensation(AbcPart part, List<AbcNoteEvent> events, long minimumMicros) {
+		if (!attackCompensation || !LotroInstrumentSampleAttack.hasLags(part.getInstrument()))
+			return;
+		TreeMap<Long, List<AbcNoteEvent>> notesByStartTick = new TreeMap<>();
+		for (AbcNoteEvent ne : events)
+			notesByStartTick.computeIfAbsent(ne.getStartTick(), k -> new ArrayList<>()).add(ne);
+		Map<Integer, List<AbcNoteEvent>> prevByPitch = new HashMap<>();
+		long beforeMicros = qtm.tickToMicrosABCOrganic(exportStartTick);
+		for (Map.Entry<Long, List<AbcNoteEvent>> onset : notesByStartTick.entrySet()) {
+			long startTick = onset.getKey();
+			long startMicros = qtm.tickToMicrosABCOrganic(startTick);
+			List<AbcNoteEvent> notes = onset.getValue();
+			Long nextTick = notesByStartTick.higherKey(startTick);
+			
+			// skip shifting if the next note is too close, it's probably a chord
+			boolean nextIsClose = nextTick != null && qtm.tickToMicrosABCOrganic(nextTick) - startMicros < minimumMicros;
+			long lagMicros = nextIsClose ? 0L : getLagMicrosIfNoteIsSolo(part, notes);
+			long shifted = startTick;
+			if (lagMicros > 0L) {
+				long earliestMicros = beforeMicros + minimumMicros;
+				// several notes can end in the way, take at most a quarter off each
+				for (List<AbcNoteEvent> prevs : prevByPitch.values()) {
+					for (AbcNoteEvent prev : prevs) {
+						if (prev.getEndTick() > startTick)
+							continue;
+						long prevEnd = qtm.tickToMicrosABCOrganic(prev.getEndTick());
+						long prevLength = prevEnd - qtm.tickToMicrosABCOrganic(prev.getStartTick());
+						earliestMicros = Math.max(earliestMicros, prevEnd - prevLength / 4);
+					}
+				}
+				shifted = getShiftedStartTick(startTick, lagMicros, earliestMicros);
+			}
+			
+			if (shifted < startTick) {
+				// not a chord, so these are all the same pitch
+				for (AbcNoteEvent ne : notes) {
+					if (ne.getEndTick() == startTick)
+						continue;
+					// an overlap made by the shift would get merged, so cut the previous notes short instead
+					for (AbcNoteEvent prev : prevByPitch.getOrDefault(ne.note.id, List.of())) {
+						if (prev.getEndTick() <= startTick && prev.getEndTick() > shifted)
+							prev.setEndTick(shifted);
+					}
+					ne.setStartTick(shifted);
+				}
+			}
+			// remember these notes for the groups after this one
+			beforeMicros = startMicros;
+			for (AbcNoteEvent ne : notes) {
+				// a bend can hold any pitch in its range
+				int min = ne instanceof BentAbcNoteEvent bent ? bent.getMinNote() : ne.note.id;
+				int max = ne instanceof BentAbcNoteEvent bent ? bent.getMaxNote() : ne.note.id;
+				for (int id = min; id <= max; id++) {
+					List<AbcNoteEvent> prev = prevByPitch.computeIfAbsent(id, k -> new ArrayList<>());
+					prev.removeIf(p -> p.getEndTick() <= startTick);
+					prev.add(ne);
+				}
+			}
+		}
+	}
+
+	// zero for chords, doubles of the same pitch are not a chord
+	private static long getLagMicrosIfNoteIsSolo(AbcPart part, List<AbcNoteEvent> notes) {
+		int pitch = notes.getFirst().note.id;
+		for (AbcNoteEvent ne : notes) {
+			// a bend might not start on its own pitch
+			if (ne.note.id != pitch || ne instanceof BentAbcNoteEvent)
+				return 0L;
+		}
+		return LotroInstrumentSampleAttack.getLagMicros(part.getInstrument(), pitch);
+	}
+
+	// moves startTick back by shift but not past earliestMicros
+	private long getShiftedStartTick(long startTick, long shift, long earliestMicros) {
+		long startMicros = qtm.tickToMicrosABCOrganic(startTick);
+		shift = Math.min(shift, startMicros - earliestMicros);
+		if (shift <= 0L)
+			return startTick;
+		long shifted = qtm.microsToTickABCOrganic(startMicros - shift);
+		while (qtm.tickToMicrosABCOrganic(shifted) < earliestMicros)
+			shifted++;
+		return Math.min(shifted, startTick);
+	}
+
 	private void createDoublingNoteEvents(AbcPart part, List<AbcNoteEvent> events, int trackNumber, MidiNoteEvent ne,
 			long startTick, long endTick, int velocity) {
 		Boolean[] doubling = part.getSectionDoubling(ne.getStartTick(), trackNumber);
@@ -2368,6 +2455,8 @@ public class AbcExporter {
 			}
 		}
 		
+		applyAttackCompensation(part, events, quanFractions[2]);
+
 		if (events.isEmpty() && countHistogram) {
 			try {
 				histogram.count(part, new ArrayList<>(), organic, qtm);
@@ -7662,6 +7751,14 @@ public class AbcExporter {
 
 	public void setUseRestsInChords(boolean useRestsInChords) {
 		this.useRestsInChords = useRestsInChords;
+	}
+
+	public boolean isAttackCompensation() {
+		return attackCompensation;
+	}
+
+	public void setAttackCompensation(boolean attackCompensation) {
+		this.attackCompensation = attackCompensation;
 	}
 
     public void setMergeVersion(int mergeVersion) {
