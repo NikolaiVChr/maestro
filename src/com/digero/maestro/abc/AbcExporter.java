@@ -2523,10 +2523,10 @@ public class AbcExporter {
                 ? java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>())
                 : null;
 
-        for (AbcNoteEvent note : events) {
-            note.startABCMicros = qtm.tickToMicrosABCOrganic(note.getStartTick());
-            note.endABCMicros = qtm.tickToMicrosABCOrganic(note.getEndTick());
-        }
+        // For the rest of this pipeline we will work with micros.
+        // Ticks will only be used to create the ABC preview midi.
+        initABCMicros(events);
+        
         java.util.Map<AbcNoteEvent, Long> trueOnset = null;
         if (assertionsEnabled && OUTPUT_METRICS) {
             trueOnset = new java.util.IdentityHashMap<>();
@@ -3803,10 +3803,11 @@ public class AbcExporter {
 
 		NavigableSet<Long> grid = null;
 
+        // For the rest of these pipelines we will work with micros.
+        // Ticks will only be used to create the ABC preview midi.
+        initABCMicros(events);
+
         if (upgraded) {
-            // For the rest of this pipeline we will work with micros.
-            // Ticks will only be used to create the ABC preview midi.
-            initABCMicros(events);
 
             // Thin runs too dense for the lattice before the grid sees them. Without this a
             // fast slide is crushed onto one line as a cluster of six or more pitches, where
@@ -3882,9 +3883,7 @@ public class AbcExporter {
 		
 		// create a weight map from all start and end micros
 		NavigableMap<Long, List<GridLine>> microsWeights = new TreeMap<>();
-		for (AbcNoteEvent note : events) {	
-			note.startABCMicros = qtm.tickToMicrosABCOrganic(note.getStartTick());			
-			note.endABCMicros = qtm.tickToMicrosABCOrganic(note.getEndTick());
+		for (AbcNoteEvent note : events) {
 			note.endABCMicros = Math.max(note.endABCMicros, note.startABCMicros + minimumMicros);
 			long durationMicros = note.endABCMicros - note.startABCMicros;
 			int startWeight = durationMicros <= thresholdShortNoteMicros?startWeightShortNote:startWeightLongNote;
