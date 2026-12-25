@@ -134,6 +134,10 @@
             <arg value="--patch-module"/>
             <arg value="--java-options"/>
             <arg value="java.desktop=$APPDIR/java.midi.patch.jar"/>
+            <!-- Direct3D drawing stalls the Swing UI on some Windows setups (several GPUs / monitors);
+                 the GDI pipeline is much faster there. -->
+            <arg value="--java-options"/>
+            <arg value="-Dsun.java2d.d3d=false"/>
 <!--			<arg value="&#45;&#45;java-options"/>-->
 <!--			<arg value="-Dsun.java2d.opengl=True"/>-->
 			<arg value="--dest"/>
@@ -170,6 +174,10 @@
             <arg value="--patch-module"/>
             <arg value="--java-options"/>
             <arg value="java.desktop=$APPDIR/java.midi.patch.jar"/>
+            <!-- Direct3D drawing stalls the Swing UI on some Windows setups (several GPUs / monitors);
+                 the GDI pipeline is much faster there. -->
+            <arg value="--java-options"/>
+            <arg value="-Dsun.java2d.d3d=false"/>
 <!--			<arg value="&#45;&#45;java-options"/>-->
 <!--			<arg value="-Dsun.java2d.opengl=True"/>-->
 			<arg value="--dest"/>
@@ -212,6 +220,10 @@
             <arg value="--patch-module"/>
             <arg value="--java-options"/>
             <arg value="java.desktop=$APPDIR/java.midi.patch.jar"/>
+            <!-- Direct3D drawing stalls the Swing UI on some Windows setups (several GPUs / monitors);
+                 the GDI pipeline is much faster there. -->
+            <arg value="--java-options"/>
+            <arg value="-Dsun.java2d.d3d=false"/>
 <!--			<arg value="&#45;&#45;java-options"/>-->
 <!--			<arg value="-Dsun.java2d.opengl=True"/>-->
 			<arg value="--dest"/>
